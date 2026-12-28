@@ -2,6 +2,7 @@
 import { api } from '../api.js';
 import { STATUS, DEVICE_TYPE } from '../catalog.js';
 import { h, s, btn, clear, openPanel, closePanel, panZoom, zoomToolbar, emptyState, guard, can, go } from '../ui.js';
+import { parseVlans } from '../net.js';
 import { exportDialog, secretsOf } from '../export.js';
 import { connectionCard, deviceCard, connectionForm } from '../shared.js';
 
@@ -10,16 +11,6 @@ const TIER = { router: 0, olt: 0, switch: 1, odf: 2, patch_panel: 2, server: 2, 
 const LOGICAL_COLOR = '#8b5cf6';
 const PPR = 12, PW = 14, PH = 12; // puertos por fila y tamaño de cada uno
 
-/** "100,200-202" → ['100','200','201','202'] */
-function parseVlans(text) {
-  const out = [];
-  for (const part of String(text || '').split(/[,; ]+/).filter(Boolean)) {
-    const m = part.match(/^(\d+)-(\d+)$/);
-    if (m && +m[2] >= +m[1] && m[2] - m[1] < 100) for (let v = +m[1]; v <= +m[2]; v++) out.push(String(v));
-    else out.push(part);
-  }
-  return out;
-}
 const vlanColor = (v) => `hsl(${([...v].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) * 47) % 360} 80% 62%)`;
 
 export async function topologyView(root, node, query = {}) {

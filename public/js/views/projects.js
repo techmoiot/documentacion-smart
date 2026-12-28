@@ -67,7 +67,7 @@ export async function projectsView(root) {
     grid.append(h('div', { class: `card proj ${active ? 'active' : ''}`, style: { '--pc': p.color } },
       h('div', { class: 'row gap' }, h('span', { class: 'pdot' }), h('h3', { class: 'grow', style: { margin: 0 } }, p.name), active ? h('span', { class: 'chip' }, 'activo') : null),
       p.description ? h('p', { class: 'muted small' }, p.description) : null,
-      h('div', { class: 'row gap wrap' }, stat(c.nodes, 'nodos'), stat(c.racks, 'racks'), stat(c.devices, 'equipos'), stat(c.antennas, 'antenas'), stat(c.radiolinks, 'radioenlaces'), stat(c.poles, 'postes'), stat(c.cables, 'cables'),
+      h('div', { class: 'row gap wrap' }, stat(c.nodes, 'nodos'), stat(c.racks, 'racks'), stat(c.devices, 'equipos'), stat(c.antennas, 'antenas'), stat(c.radiolinks, 'radioenlaces'), stat(c.poles, 'postes'), stat(c.cables, 'cables'), stat(c.networks, 'redes'),
         Object.values(c).every((n) => !n) ? h('span', { class: 'muted small' }, 'Vacío') : null),
       isAdmin ? h('div', { class: 'muted small' }, `Acceso: administradores${p.members?.length ? ' + ' + p.members.map((m) => m.username).join(', ') : ''}`) : null,
       h('div', { class: 'row gap wrap', style: { marginTop: '10px' } },

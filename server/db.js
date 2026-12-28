@@ -277,6 +277,15 @@ const MIGRATIONS = [
     node_id INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
     device_id INTEGER NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
     x REAL NOT NULL, y REAL NOT NULL, PRIMARY KEY (node_id, device_id))`,
+  // 10: VLAN, subredes y direcciones reservadas
+  `CREATE TABLE IF NOT EXISTS networks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER NOT NULL REFERENCES projects(id),
+    node_id INTEGER REFERENCES nodes(id) ON DELETE SET NULL, vid INTEGER CHECK (vid BETWEEN 1 AND 4094),
+    name TEXT NOT NULL, cidr TEXT NOT NULL DEFAULT '', gateway TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')));
+  CREATE TABLE IF NOT EXISTS ip_reservations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, network_id INTEGER NOT NULL REFERENCES networks(id) ON DELETE CASCADE,
+    ip TEXT NOT NULL, label TEXT NOT NULL, UNIQUE (network_id, ip))`,
 ];
 {
   const current = db.prepare('PRAGMA user_version').get().user_version;

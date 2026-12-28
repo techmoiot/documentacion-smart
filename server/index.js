@@ -8,6 +8,7 @@ import { HttpError } from './http.js';
 import { router as usersRouter } from './routes/users.js';
 import { router as crudRouter } from './routes/crud.js';
 import { router as viewsRouter } from './routes/views.js';
+import { router as networksRouter } from './routes/networks.js';
 import { router as filesRouter, fileServer } from './routes/files.js';
 import { readVersion } from './version.js';
 import { router as importRouter } from './routes/import.js';
@@ -50,6 +51,7 @@ export function createApp() {
   app.use('/api', projectsRouter);
   app.use('/api', crudRouter);
   app.use('/api', viewsRouter);
+  app.use('/api', networksRouter);
   app.use('/api', filesRouter);
   app.use('/api', importRouter);
   app.use('/api', templatesRouter);

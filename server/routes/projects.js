@@ -7,7 +7,7 @@ import { wrap, bad, notFound, conflict, intParam, ph } from '../http.js';
 import { scope, visible } from '../scope.js';
 
 export const router = express.Router();
-const TABLES = ['nodes', 'racks', 'devices', 'antennas', 'radiolinks', 'connections', 'poles', 'fiber_elements'];
+const TABLES = ['nodes', 'racks', 'devices', 'antennas', 'radiolinks', 'connections', 'poles', 'fiber_elements', 'networks'];
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 
 function withCounts(p, isAdmin) {
@@ -19,6 +19,7 @@ function withCounts(p, isAdmin) {
       devices: c('SELECT COUNT(*) n FROM devices WHERE project_id = ?'), antennas: c('SELECT COUNT(*) n FROM antennas WHERE project_id = ?'),
       radiolinks: c('SELECT COUNT(*) n FROM radiolinks WHERE project_id = ?'), poles: c('SELECT COUNT(*) n FROM poles WHERE project_id = ?'),
       cables: c("SELECT COUNT(*) n FROM fiber_elements WHERE kind = 'cable' AND project_id = ?"), fiber: c('SELECT COUNT(*) n FROM fiber_elements WHERE project_id = ?'),
+      networks: c('SELECT COUNT(*) n FROM networks WHERE project_id = ?'),
     },
     ...(isAdmin ? { members: all('SELECT u.id, u.username, u.name, u.role FROM project_members m JOIN users u ON u.id = m.user_id WHERE m.project_id = ? ORDER BY u.username', p.id) } : {}),
   };
