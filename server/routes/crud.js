@@ -460,3 +460,46 @@ router.get('/nodes/:id/connections', wrap((req, res) => {
   row('nodes', id);
   res.json(all(`${CONN_SELECT} WHERE da.node_id = ? OR db_.node_id = ? ORDER BY c.id`, id, id));
 }));
+
+// ---------- Topología: puertos visibles y posiciones arrastradas ----------
+/** Equipos que se dibujan en la topología de un nodo: los propios y los del otro extremo de sus conexiones. */
+function topologyDeviceIds(nodeId) {
+  return all(
+    `SELECT id FROM devices WHERE node_id = ?
+     UNION SELECT c.b_device_id FROM connections c JOIN devices d ON d.id = c.a_device_id WHERE d.node_id = ?
+     UNION SELECT c.a_device_id FROM connections c JOIN devices d ON d.id = c.b_device_id WHERE d.node_id = ?`,
+    nodeId, nodeId, nodeId).map((r) => r.id);
+}
+
+router.get('/nodes/:id/topology', wrap((req, res) => {
+  const id = intParam(req.params.id);
+  row('nodes', id);
+  const ports = portsWithLinks(topologyDeviceIds(id));
+  res.json({
+    positions: all('SELECT device_id, x, y FROM topology_positions WHERE node_id = ?', id),
+    ports: Object.fromEntries(ports),
+  });
+}));
+
+router.put('/nodes/:id/topology', require_('update'), wrap((req, res) => {
+  const id = intParam(req.params.id);
+  row('nodes', id);
+  const list = req.body?.positions;
+  if (!Array.isArray(list) || list.length > 500) throw bad('Lista de posiciones inválida');
+  const allowed = new Set(topologyDeviceIds(id));
+  const ok = (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 100000;
+  tx(() => {
+    for (const p of list) {
+      if (!allowed.has(p?.device_id) || !ok(p.x) || !ok(p.y)) throw bad('Posición inválida');
+      run('INSERT INTO topology_positions (node_id, device_id, x, y) VALUES (?,?,?,?) ON CONFLICT(node_id, device_id) DO UPDATE SET x = excluded.x, y = excluded.y', id, p.device_id, p.x, p.y);
+    }
+  });
+  res.json({ ok: true });
+}));
+
+router.delete('/nodes/:id/topology', require_('update'), wrap((req, res) => {
+  const id = intParam(req.params.id);
+  row('nodes', id);
+  run('DELETE FROM topology_positions WHERE node_id = ?', id);
+  res.json({ ok: true });
+}));

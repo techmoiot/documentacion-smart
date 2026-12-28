@@ -312,3 +312,17 @@ test('proyectos: aislamiento, acceso por usuario, creación con elección y fusi
   assert.equal((await hdr('admin', A.id)('GET', '/api/planta')).data.poles.length, 2);
   assert.equal((await call('admin', 'GET', `/api/projects`)).data.some((p) => p.id === B.id), false);
 });
+
+test('topología: guarda posiciones, devuelve puertos y respeta permisos', async () => {
+  const n = (await call('admin', 'POST', '/api/nodes', { name: 'Topo', code: 'TOPO-1', type: 'principal', project_id: 1 })).data;
+  const d = (await call('admin', 'POST', '/api/devices', { name: 'SW-topo', type: 'switch', node_id: n.id, port_groups: [{ prefix: 'e', count: 2, kind: 'rj45' }] })).data;
+  const url = `/api/nodes/${n.id}/topology`;
+  assert.equal((await call('lector', 'PUT', url, { positions: [{ device_id: d.id, x: 1, y: 2 }] })).status, 403);
+  assert.equal((await call('tecnico', 'PUT', url, { positions: [{ device_id: d.id, x: 10, y: 20 }] })).status, 200);
+  assert.equal((await call('tecnico', 'PUT', url, { positions: [{ device_id: 999999, x: 1, y: 1 }] })).status, 400);
+  const r = (await call('lector', 'GET', url)).data;
+  assert.deepEqual(r.positions, [{ device_id: d.id, x: 10, y: 20 }]);
+  assert.equal(r.ports[d.id].length, 2);
+  assert.equal((await call('admin', 'DELETE', url)).status, 200);
+  assert.equal((await call('admin', 'GET', url)).data.positions.length, 0);
+});

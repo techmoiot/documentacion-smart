@@ -272,6 +272,11 @@ const MIGRATIONS = [
   CREATE INDEX IF NOT EXISTS idx_devices_parent ON devices(parent_id);`,
   // 8: motivo de los lazos de ODF (ODF unido consigo mismo): cruce, prueba, reasignación…
   `ALTER TABLE connections ADD COLUMN loop_reason TEXT DEFAULT '';`,
+  // 9: posición de cada equipo en la topología de un nodo
+  `CREATE TABLE IF NOT EXISTS topology_positions (
+    node_id INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+    device_id INTEGER NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+    x REAL NOT NULL, y REAL NOT NULL, PRIMARY KEY (node_id, device_id))`,
 ];
 {
   const current = db.prepare('PRAGMA user_version').get().user_version;
