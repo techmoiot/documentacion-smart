@@ -348,3 +348,16 @@ test('redes: VLAN, subredes, direcciones en uso y reservas', async () => {
   assert.equal(d.next_free, '10.99.0.4');
   assert.equal((await call('admin', 'DELETE', url)).status, 200);
 });
+
+test('pppoe: genera perfiles con gateway y DNS, y rechaza datos peligrosos', async () => {
+  const { buildPppoe } = await import('../public/js/pppoe.js');
+  const cfg = { olt: 'olt central', vlan: 51, iface: 'sfp1', ports: 2, dns: '9.9.9.9', cards: [[{ ip: '10.10.15.1', count: 3 }]] };
+  const r = buildPppoe(cfg);
+  assert.equal(r.items.length, 2);
+  assert.equal(r.warnings.length, 1);
+  assert.match(r.script, /name=OLT_CENTRAL_T1_P1_V51 local-address=10\.10\.15\.1 remote-address=\S+ dns-server=10\.10\.15\.1,9\.9\.9\.9\n/);
+  assert.match(r.script, /_TV local-address=10\.10\.15\.129 remote-address=\S+ dns-server=10\.10\.15\.129,9\.9\.9\.9\n/);
+  assert.throws(() => buildPppoe({ ...cfg, iface: 'sfp1; /system reset' }));
+  assert.throws(() => buildPppoe({ ...cfg, vlan: 4095 }));
+  assert.throws(() => buildPppoe({ ...cfg, cards: [[{ ip: '10.10.255.1', count: 2 }]] }));
+});
