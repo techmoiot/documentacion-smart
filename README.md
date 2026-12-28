@@ -75,6 +75,7 @@ Archivo `/etc/documentacion-smart.env` (después de editarlo: `document restart`
 ## Uso rápido
 
 - **Redes e IP**: registre VLAN y subredes, vea las direcciones ocupadas (equipos, antenas, puerta de enlace y reservas), la siguiente VLAN e IP libres, y use la calculadora para dividir subredes. Solo IPv4.
+- **PPPoE (MikroTik)** (dentro de Redes): genera el script de VLAN, pools, perfiles (DNS: su gateway y 9.9.9.9) y servidores PPPoE, y permite registrar esas VLAN.
 
 - **Topología del nodo**: arrastre los equipos (la posición se guarda para todos), vea sus puertos, filtre por VLAN (se toman de las conexiones lógicas) y use *Reordenar* para volver al orden automático.
 - **Exportar imagen** (topología y rack): descarga un PNG, con la opción de ocultar IP, MAC y números de serie.

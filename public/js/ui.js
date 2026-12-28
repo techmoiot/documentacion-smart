@@ -334,8 +334,8 @@ export function zoomToolbar(ctrl, extra = []) {
     ...extra);
 }
 
-export function download(filename, text, mime = 'text/csv;charset=utf-8') {
-  const url = URL.createObjectURL(new Blob(['﻿' + text], { type: mime }));
+export function download(filename, text, mime = 'text/csv;charset=utf-8', bom = true) {
+  const url = URL.createObjectURL(new Blob([(bom ? '﻿' : '') + text], { type: mime }));
   const a = h('a', { href: url, download: filename });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

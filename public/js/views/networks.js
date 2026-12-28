@@ -1,5 +1,6 @@
 // Redes: VLAN en uso, direcciones por subred y calculadora de subredes
 import { api } from '../api.js';
+import { pppoeTab } from './pppoe.js';
 import { parseCidr, split, intToIp, ipToInt } from '../net.js';
 import { h, btn, clear, can, guard, toast, confirmBox, formModal, openPanel, closePanel, emptyState, props, projectChip } from '../ui.js';
 
@@ -7,11 +8,11 @@ export async function networksView(root, query = {}) {
   clear(root);
   const nodes = await api.get('/api/nodes');
   const nodeName = new Map(nodes.map((n) => [n.id, n.name]));
-  let tab = query.tab === 'calc' ? 'calc' : 'list';
+  let tab = ['calc', 'pppoe'].includes(query.tab) ? query.tab : 'list';
   const content = h('div');
   const tabs = h('div', { class: 'chips', style: { marginBottom: '14px' } });
   const drawTabs = () => {
-    clear(tabs).append(...[['list', 'VLAN y subredes'], ['calc', 'Calculadora de subredes']].map(([k, label]) =>
+    clear(tabs).append(...[['list', 'VLAN y subredes'], ['calc', 'Calculadora de subredes'], ['pppoe', 'PPPoE (MikroTik)']].map(([k, label]) =>
       h('button', { class: `chip-tab ${tab === k ? 'active' : ''}`, type: 'button', onclick: () => { tab = k; closePanel(true); drawTabs(); draw(); } }, label)));
   };
 
@@ -133,7 +134,7 @@ export async function networksView(root, query = {}) {
     calc();
   }
 
-  const draw = () => (tab === 'calc' ? drawCalc() : drawList());
+  const draw = () => (tab === 'calc' ? drawCalc() : tab === 'pppoe' ? pppoeTab(content, { nodes }) : drawList());
   root.append(h('div', { class: 'page' }, h('div', { class: 'page-head' }, h('h2', null, 'Redes: VLAN y direcciones IP')), tabs, content));
   drawTabs();
   await draw();
