@@ -4,6 +4,7 @@ import { STATUS, DEVICE_TYPE, PORT_KIND } from '../catalog.js';
 import {
   h, s, btn, badge, icon, props, clear, can, guard, toast, confirmBox, openPanel, closePanel, panZoom, zoomToolbar, emptyState, go,
 } from '../ui.js';
+import { exportDialog, secretsOf } from '../export.js';
 import { deviceForm, rackForm, connectionForm, connectionCard, deviceCard } from '../shared.js';
 
 const UH = 46, TOP = 16, NUM_W = 36, RAIL = 16, INNER = 720, LANE = 230, LABEL_W = 176, GAP = 12;
@@ -124,7 +125,7 @@ export async function rackView(root, node, rackId, query = {}) {
     const sideBtn = (key, label) => h('button', { class: `btn ${side === key ? 'on' : ''}`, type: 'button', title: key === 'front' ? 'Ver el frente del rack' : 'Ver la parte posterior del rack', onclick: () => setSide(key) }, label);
     box.append(h('div', { class: 'seg' }, sideBtn('front', 'Frente'), sideBtn('rear', 'Atrás')));
     const viewBtn = h('button', { class: 'btn', type: 'button', title: 'Alternar entre la zona ocupada y el rack completo', onclick: () => { fullView = !fullView; viewBtn.classList.toggle('on', fullView); fitAll(); } }, icon('rack', 15), h('span', null, 'Rack completo'));
-    box.append(viewBtn, cablesBtn, zoomToolbar(Object.assign(ctrl, { refit: fitAll })));
+    box.append(viewBtn, cablesBtn, btn('Exportar imagen', { ic: 'download', onClick: () => exportDialog({ svg, scene, filename: `rack-${rack.name}-${side === 'rear' ? 'atras' : 'frente'}.png`, secrets: secretsOf(rack.all) }) }), zoomToolbar(Object.assign(ctrl, { refit: fitAll })));
     toolbar.append(box);
   }
 

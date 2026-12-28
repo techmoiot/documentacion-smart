@@ -10,6 +10,7 @@ import { projectsView, reloadProjects, askProject } from './views/projects.js';
 import { fiberView } from './views/fiber.js';
 import { radioView } from './views/radio.js';
 import { inventoryView, connectionsView, historyView, usersView } from './views/lists.js';
+import { networksView } from './views/networks.js';
 
 const app = document.getElementById('app');
 
@@ -39,7 +40,7 @@ function showLogin(message = '') {
 // ---------- Estructura ----------
 const NAV = [
   ['#/', 'Inicio', 'home'], ['#/proyectos', 'Proyectos', 'folder'], ['#/mapa', 'Mapa', 'map'], ['#/nodos', 'Nodos y racks', 'rack'], ['#/planta', 'Planta externa', 'fiber'], ['#/fibra', 'Fibra FTTH', 'fiber'], ['#/radioenlaces', 'Radioenlaces', 'radio'],
-  ['#/conexiones', 'Conexiones', 'link'], ['#/inventario', 'Inventario', 'box'], ['#/historial', 'Historial', 'history'],
+  ['#/conexiones', 'Conexiones', 'link'], ['#/redes', 'Redes e IP', 'topo'], ['#/inventario', 'Inventario', 'box'], ['#/historial', 'Historial', 'history'],
 ];
 let mainEl = null;
 
@@ -109,7 +110,7 @@ async function changePassword() {
 }
 
 // ---------- Enrutado ----------
-const TITLES = { '': 'Inicio', proyectos: 'Proyectos', mapa: 'Mapa geográfico', planta: 'Planta externa FTTH', nodos: 'Nodos y racks', nodo: 'Nodo', fibra: 'Fibra óptica FTTH', radioenlaces: 'Radioenlaces', conexiones: 'Conexiones', inventario: 'Inventario', historial: 'Historial', usuarios: 'Usuarios' };
+const TITLES = { '': 'Inicio', proyectos: 'Proyectos', mapa: 'Mapa geográfico', planta: 'Planta externa FTTH', nodos: 'Nodos y racks', nodo: 'Nodo', fibra: 'Fibra óptica FTTH', radioenlaces: 'Radioenlaces', conexiones: 'Conexiones', redes: 'Redes: VLAN e IP', inventario: 'Inventario', historial: 'Historial', usuarios: 'Usuarios' };
 let routeToken = 0;
 
 function parseHash() {
@@ -144,6 +145,7 @@ async function route() {
       case 'fibra': await fiberView(view, query); break;
       case 'radioenlaces': await radioView(view, query); break;
       case 'conexiones': await connectionsView(view, query); break;
+      case 'redes': await networksView(view, query); break;
       case 'inventario': await inventoryView(view, query); break;
       case 'historial': await historyView(view); break;
       case 'usuarios': if (state.user.role !== 'admin') throw new Error('Solo los administradores pueden gestionar usuarios'); await usersView(view); break;
